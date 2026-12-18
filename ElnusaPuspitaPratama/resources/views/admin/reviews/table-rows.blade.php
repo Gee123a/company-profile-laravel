@@ -1,29 +1,23 @@
-{{-- filepath: resources/views/admin/reviews/table-rows.blade.php --}}
 @forelse($reviews as $review)
-<tr style="transition: all 0.3s ease;">
-    <td class="text-white fw-semibold">{{ $review->nama_client }}</td>
-    <td class="text-white text-opacity-85">{{ $review->perusahaan }}</td>
-    <td class="text-white text-opacity-85">
-        {{ Str::limit($review->deskripsi, 100) }}
-        @if(strlen($review->deskripsi) > 100)
-            <span class="text-warning">...</span>
-        @endif
-    </td>
-    <td>
-        <div class="d-flex gap-2 justify-content-center">
-            <a href="/admin/reviews/{{ $review->id }}/edit" 
-               class="btn btn-warning shadow-sm d-inline-flex align-items-center justify-content-center"
-               style="width: 38px; height: 38px; padding: 0; transition: all 0.3s ease;">
-                <i class="bi bi-pencil-fill"></i>
+<tr class="hover:bg-slate-50 transition">
+    <td class="py-4 px-5 font-semibold text-slate-900">{{ $review->nama_client }}</td>
+    <td class="py-4 px-4 text-slate-600">{{ $review->perusahaan }}</td>
+    <td class="py-4 px-4 text-slate-600">{{ Str::limit($review->deskripsi, 100) }}</td>
+    <td class="py-4 px-5">
+        <div class="flex items-center justify-center gap-2">
+            <a href="/admin/reviews/{{ $review->id }}/edit"
+               title="Edit"
+               class="w-9 h-9 rounded-lg bg-amber-50 hover:bg-amber-100 text-amber-700 border border-amber-200 inline-flex items-center justify-center transition">
+                <i class="bi bi-pencil-fill text-xs"></i>
             </a>
-            <form action="/admin/reviews/{{ $review->id }}" method="POST" class="d-inline"
+            <form action="/admin/reviews/{{ $review->id }}" method="POST" class="inline"
                 onsubmit="return confirm('Are you sure you want to delete this review?');">
                 @csrf
                 @method('DELETE')
-                <button type="submit" 
-                        class="btn btn-danger shadow-sm d-inline-flex align-items-center justify-content-center"
-                        style="width: 38px; height: 38px; padding: 0; transition: all 0.3s ease;">
-                    <i class="bi bi-trash-fill"></i>
+                <button type="submit"
+                        title="Delete"
+                        class="w-9 h-9 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 inline-flex items-center justify-center transition">
+                    <i class="bi bi-trash-fill text-xs"></i>
                 </button>
             </form>
         </div>
@@ -31,25 +25,15 @@
 </tr>
 @empty
 <tr>
-    <td colspan="4" class="text-center py-5">
-        <div class="py-4">
-            <i class="bi bi-inbox fs-1 text-warning d-block mb-3" style="opacity: 0.5;"></i>
-            @if($search ?? false)
-                <h5 class="text-white mb-2">No reviews found for "{{ $search }}"</h5>
-                <p class="text-white text-opacity-75">Try different keywords or clear your search</p>
-                <a href="/admin/reviews" class="btn btn-outline-warning mt-2"
-                   style="height: 42px; min-width: 140px; display: inline-flex; align-items: center; justify-content: center;">
-                    <i class="bi bi-x-circle me-2"></i>Clear Search
-                </a>
-            @else
-                <h5 class="text-white mb-2">No reviews found</h5>
-                <p class="text-white text-opacity-75 mb-3">Start by adding your first review</p>
-                <a href="/admin/reviews/create" class="btn btn-warning"
-                   style="height: 42px; min-width: 160px; display: inline-flex; align-items: center; justify-content: center;">
-                    <i class="bi bi-plus-circle me-2"></i>Add New Review
-                </a>
-            @endif
-        </div>
+    <td colspan="4" class="py-12 text-center text-slate-500">
+        <i class="bi bi-inbox text-3xl text-slate-300 block mb-2"></i>
+        @if($search ?? false)
+            <p class="font-semibold text-slate-700">No reviews found for "{{ $search }}"</p>
+            <a href="/admin/reviews" class="inline-block mt-3 px-4 py-2 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold">Clear Search</a>
+        @else
+            <p class="font-semibold text-slate-700">No reviews found</p>
+            <a href="/admin/reviews/create" class="inline-block mt-3 px-4 py-2 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs font-bold">Add New Review</a>
+        @endif
     </td>
 </tr>
 @endforelse

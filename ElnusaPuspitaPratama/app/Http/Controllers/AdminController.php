@@ -5,21 +5,28 @@ namespace App\Http\Controllers;
 use App\Models\Project;
 use App\Models\Employee;
 use App\Models\Client;
+use App\Models\Inquiry;
 use App\Models\Review; // Add this line
 use App\Services\ImageService;
+use App\Services\SupabaseService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
 
 class AdminController extends Controller
 {
-    public function index()
+    public function index(SupabaseService $supabase)
     {
         $totalProjects = Project::count();
         $totalEmployees = Employee::count();
         $totalClients = Client::count();
         $ongoingProjects = Project::whereIn('status', ['on progress', 'in progress'])->count();
+
+        $recentInquiries = $supabase->getRecentInquiries(8);
+        if ($recentInquiries === null) {
+            $recentInquiries = Inquiry::latest()->take(8)->get()->toArray();
+        }
         
-        return view('admin.dashboard', compact('totalProjects', 'totalEmployees', 'totalClients', 'ongoingProjects'));
+        return view('admin.dashboard', compact('totalProjects', 'totalEmployees', 'totalClients', 'ongoingProjects', 'recentInquiries'));
     }
 
     // Project CRUD Methods

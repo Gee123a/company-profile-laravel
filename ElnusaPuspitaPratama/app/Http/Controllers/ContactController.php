@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Mail\QuotationMail;
 use App\Models\Inquiry;
+use App\Services\SupabaseService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Log;
@@ -23,7 +24,7 @@ class ContactController extends Controller
     /**
      * Process quotation request, store inquiry, and send official quotation email.
      */
-    public function store(Request $request): RedirectResponse
+    public function store(Request $request, SupabaseService $supabase): RedirectResponse
     {
         $validated = $request->validate([
             'name' => 'required|string|max:255',
@@ -36,6 +37,17 @@ class ContactController extends Controller
         ]);
 
         $inquiry = Inquiry::create($validated);
+
+        // Mirror to Supabase PostgreSQL for Realtime Dashboard notifications
+        $supabase->insertInquiry([
+            'name' => $inquiry->name,
+            'email' => $inquiry->email,
+            'subject' => $inquiry->subject,
+            'service_type' => $inquiry->service_type,
+            'project_scale' => $inquiry->project_scale,
+            'timeline' => $inquiry->timeline,
+            'message' => $inquiry->message,
+        ]);
 
         $emailSent = false;
         try {
